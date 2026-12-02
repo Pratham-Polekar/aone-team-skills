@@ -1,0 +1,23 @@
+[
+  {"name": "InitializeScreen", "endpoint": "Read", "method": "Read-MyLeave-InitializeScreen",
+   "input": {"UserId": "$UserId"}, "expect_http": 200, "expect_success": true, "expect_output_keys": ["LeaveTypes", "IsActiveEmployee"]},
+  {"name": "GetHistory all", "endpoint": "Read", "method": "Read-MyLeave-GetHistory",
+   "input": {"UserId": "$UserId", "HistFilter": 0, "TypeSearch": ""}, "expect_http": 200, "expect_success": true, "expect_output_keys": ["Records"]},
+  {"name": "GetHistory pending", "endpoint": "Read", "method": "Read-MyLeave-GetHistory",
+   "input": {"UserId": "$UserId", "HistFilter": 1, "TypeSearch": ""}, "expect_http": 200, "expect_success": true, "expect_output_keys": ["Records"]},
+  {"name": "GetHistory no match -> empty list", "endpoint": "Read", "method": "Read-MyLeave-GetHistory",
+   "input": {"UserId": "$UserId", "HistFilter": 0, "TypeSearch": "No Such Type zz"}, "expect_http": 200, "expect_success": true, "expect_output_keys": ["Records"]},
+  {"name": "GetHistory bad filter -> 400", "endpoint": "Read", "method": "Read-MyLeave-GetHistory",
+   "input": {"UserId": "$UserId", "HistFilter": 5}, "expect_http": 400, "expect_error_contains": "HistFilter"},
+  {"name": "GetHistory no UserId -> 401", "endpoint": "Read", "method": "Read-MyLeave-GetHistory",
+   "input": {"HistFilter": 0}, "expect_http": 401, "expect_error_contains": "User not authorized"},
+  {"name": "ActionInput not JSON -> 400", "endpoint": "Read", "method": "Read-MyLeave-GetHistory",
+   "raw_input": "{oops", "expect_http": 400, "expect_error_contains": "Invalid ActionInput"},
+  {"name": "Read method on /Changes -> 400", "endpoint": "Changes", "method": "Read-MyLeave-GetHistory",
+   "input": {"UserId": "$UserId"}, "expect_http": 400},
+  {"name": "No token -> 401", "endpoint": "Read", "method": "Read-MyLeave-GetHistory", "input": {}, "token": "none", "expect_http": 401},
+  {"name": "Withdraw someone else's request -> not found", "endpoint": "Changes", "method": "Changes-MyLeave-ConfirmWithdraw",
+   "input": {"UserId": "$UserId", "TimeOffId": 1}, "expect_http": 200, "expect_success": false, "expect_error_contains": "not found"},
+  {"name": "Withdraw (real) - only with --allow-writes", "endpoint": "Changes", "method": "Changes-MyLeave-ConfirmWithdraw",
+   "input": {"UserId": "$UserId", "TimeOffId": 0}, "writes": true, "expect_success": true}
+]

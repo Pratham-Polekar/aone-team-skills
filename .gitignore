@@ -1,0 +1,10 @@
+# secrets used by the API test runner - never commit
+.mobileapi_token
+.mobileapi_login
+*.token
+
+# generated
+*.log
+*.skill
+__pycache__/
+*-workspace/
